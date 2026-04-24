@@ -311,9 +311,18 @@ def main():
             if show_raw:
                 print(f"[L1 TextCNN] event={l1_event}, confidence={l1_conf:.3f}")
 
-            # 路由决策
+            # ── 快速路径 1: 高置信度 null → L3 云端（TextCNN 非常确定是无关指令） ──
+            if l1_event is None and l1_conf >= TEXTCNN_HIGH_CONF:
+                print(f"[路由] L1 TextCNN null (置信度 {l1_conf:.2f} >= {TEXTCNN_HIGH_CONF}) → L3 云端")
+                if l1_only:
+                    print(f"  [L1-ONLY] TextCNN 判定 null，无 L2/L3")
+                    continue
+                cloud_reply = cloud_service.ask(user_input)
+                print(f"\n  [L3 云端回复] {cloud_reply}")
+                continue
+
+            # ── 快速路径 2: 高置信度有效事件 → 直接执行 ──
             if l1_event is not None and l1_conf >= TEXTCNN_HIGH_CONF:
-                # ── L1 高置信度 → 直接执行 ──
                 action = {"event": l1_event}
                 print(f"[路由] L1 TextCNN (置信度 {l1_conf:.2f} >= {TEXTCNN_HIGH_CONF}) → 直接执行")
 
@@ -325,7 +334,7 @@ def main():
                 bus.dispatch(action)
                 continue
 
-            # ── L1 置信度很低 → 直接去 L3 云端 ──
+            # ── 低置信度 → L3 云端（TextCNN 完全不确定） ──
             if l1_conf <= TEXTCNN_LOW_CONF:
                 print(f"[路由] L1 置信度 {l1_conf:.2f} <= {TEXTCNN_LOW_CONF} → L3 云端")
                 if l1_only:

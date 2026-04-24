@@ -35,3 +35,6 @@ Thumbs.db
 
 # 归档（失败实验/旧脚本）
 archive/
+
+# 临时诊断脚本
+diag_*.py

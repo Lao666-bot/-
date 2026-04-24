@@ -115,6 +115,7 @@ def test_l3_cloud(textcnn):
         "帮我查一下北京到上海的机票",
         "123加456等于多少",
         "你是谁",
+        "我想明天去天台山玩，制定计划",
     ]
 
     l3_needed = 0
@@ -123,14 +124,15 @@ def test_l3_cloud(textcnn):
         event = result["event"]
         conf = result["confidence"]
 
-        # L3 判定逻辑：
-        # 1. TextCNN 置信度很低 → 直接去 L3
-        # 2. TextCNN 中等置信度 → L2 先判断 → L2 给 null → L3
-        if conf <= TEXTCNN_LOW_CONF:
-            route = "L1 低置信 → L3 云端 ✓"
+        # L3 判定逻辑（与 interactive.py 一致）：
+        # 1. event=None 且 conf >= HIGH_CONF → L1 null 直达 L3
+        # 2. conf <= LOW_CONF → L3 云端
+        # 3. event=None 且 LOW < conf < HIGH → L2 先判断 → null → L3
+        if (event is None and conf >= TEXTCNN_HIGH_CONF) or conf <= TEXTCNN_LOW_CONF:
+            route = "L1 直达 → L3 云端 ✓"
             l3_needed += 1
         elif event is None:
-            route = "L1 null → L3 云端 ✓"
+            route = f"L2 0.8B 先判断 → L3 云端 ✓"
             l3_needed += 1
         else:
             route = f"L2 0.8B 先判断 ({event})"
