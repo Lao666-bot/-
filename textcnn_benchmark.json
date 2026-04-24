@@ -1,0 +1,1025 @@
+{
+  "timestamp": "2026-04-24 10:21:53",
+  "total": 127,
+  "passed": 117,
+  "accuracy": 92.1,
+  "elapsed_seconds": 0.3,
+  "details": [
+    {
+      "input": "把客厅的灯打开",
+      "category": "normal",
+      "description": "指定房间开灯",
+      "expect": "light_on",
+      "actual": "light_on",
+      "passed": true
+    },
+    {
+      "input": "开灯",
+      "category": "normal",
+      "description": "无条件开灯",
+      "expect": "light_on",
+      "actual": "light_on",
+      "passed": true
+    },
+    {
+      "input": "关灯",
+      "category": "normal",
+      "description": "无条件关灯",
+      "expect": "light_off",
+      "actual": "light_off",
+      "passed": true
+    },
+    {
+      "input": "关掉卧室的灯",
+      "category": "normal",
+      "description": "指定房间关灯",
+      "expect": "light_off",
+      "actual": "light_off",
+      "passed": true
+    },
+    {
+      "input": "把灯调亮一点",
+      "category": "normal",
+      "description": "调亮度(模糊)",
+      "expect": "light_set_brightness",
+      "actual": "light_set_brightness",
+      "passed": true
+    },
+    {
+      "input": "客厅灯亮度调到80",
+      "category": "normal",
+      "description": "指定房间+亮度",
+      "expect": "light_set_brightness",
+      "actual": "light_set_brightness",
+      "passed": true
+    },
+    {
+      "input": "把灯调成暖色",
+      "category": "normal",
+      "description": "调颜色",
+      "expect": "light_set_color",
+      "actual": "light_set_color",
+      "passed": true
+    },
+    {
+      "input": "打开空调制冷",
+      "category": "normal",
+      "description": "空调制冷",
+      "expect": "ac_on_cool",
+      "actual": "ac_on_cool",
+      "passed": true
+    },
+    {
+      "input": "空调开到24度",
+      "category": "normal",
+      "description": "设温度",
+      "expect": "ac_set_temp",
+      "actual": "ac_set_temp",
+      "passed": true
+    },
+    {
+      "input": "关空调",
+      "category": "normal",
+      "description": "关空调",
+      "expect": "ac_off",
+      "actual": "ac_off",
+      "passed": true
+    },
+    {
+      "input": "空调制热模式",
+      "category": "normal",
+      "description": "制热",
+      "expect": "ac_on_heat",
+      "actual": "ac_on_cool",
+      "passed": false
+    },
+    {
+      "input": "空调风速调到最大",
+      "category": "normal",
+      "description": "调风速",
+      "expect": "ac_set_fan",
+      "actual": "ac_set_fan",
+      "passed": true
+    },
+    {
+      "input": "打开窗帘",
+      "category": "normal",
+      "description": "开窗帘",
+      "expect": "curtain_on",
+      "actual": "curtain_on",
+      "passed": true
+    },
+    {
+      "input": "窗帘开一半",
+      "category": "normal",
+      "description": "窗帘半开",
+      "expect": "curtain_set_position",
+      "actual": "curtain_set_position",
+      "passed": true
+    },
+    {
+      "input": "打开电视",
+      "category": "normal",
+      "description": "开电视",
+      "expect": "tv_on",
+      "actual": "tv_on",
+      "passed": true
+    },
+    {
+      "input": "关电视",
+      "category": "normal",
+      "description": "关电视",
+      "expect": "tv_off",
+      "actual": "tv_off",
+      "passed": true
+    },
+    {
+      "input": "电视换到CCTV1",
+      "category": "normal",
+      "description": "换频道",
+      "expect": "tv_set_channel",
+      "actual": "tv_set_channel",
+      "passed": true
+    },
+    {
+      "input": "电视声音大一点",
+      "category": "normal",
+      "description": "调电视音量",
+      "expect": "tv_set_volume",
+      "actual": "speaker_set_volume",
+      "passed": false
+    },
+    {
+      "input": "放点音乐",
+      "category": "normal",
+      "description": "播放音乐",
+      "expect": "speaker_play",
+      "actual": "speaker_play",
+      "passed": true
+    },
+    {
+      "input": "暂停",
+      "category": "normal",
+      "description": "暂停",
+      "expect": "speaker_pause",
+      "actual": "speaker_pause",
+      "passed": true
+    },
+    {
+      "input": "下一首",
+      "category": "normal",
+      "description": "下一首",
+      "expect": "speaker_next",
+      "actual": "speaker_next",
+      "passed": true
+    },
+    {
+      "input": "音量调到30",
+      "category": "normal",
+      "description": "设音量",
+      "expect": "speaker_set_volume",
+      "actual": "speaker_set_volume",
+      "passed": true
+    },
+    {
+      "input": "开始扫地",
+      "category": "normal",
+      "description": "扫地机器人",
+      "expect": "robot_start",
+      "actual": "robot_start",
+      "passed": true
+    },
+    {
+      "input": "让机器人回充",
+      "category": "normal",
+      "description": "回充",
+      "expect": "robot_charge",
+      "actual": "robot_charge",
+      "passed": true
+    },
+    {
+      "input": "打开风扇",
+      "category": "normal",
+      "description": "开风扇",
+      "expect": "fan_on",
+      "actual": "fan_on",
+      "passed": true
+    },
+    {
+      "input": "关风扇",
+      "category": "normal",
+      "description": "关风扇",
+      "expect": "fan_off",
+      "actual": "fan_off",
+      "passed": true
+    },
+    {
+      "input": "打开加湿器",
+      "category": "normal",
+      "description": "开加湿器",
+      "expect": "humidifier_on",
+      "actual": "humidifier_on",
+      "passed": true
+    },
+    {
+      "input": "空气净化器打开",
+      "category": "normal",
+      "description": "开净化器",
+      "expect": "purifier_on",
+      "actual": "purifier_on",
+      "passed": true
+    },
+    {
+      "input": "关掉净化器",
+      "category": "normal",
+      "description": "关净化器",
+      "expect": "purifier_off",
+      "actual": "purifier_off",
+      "passed": true
+    },
+    {
+      "input": "我有点冷",
+      "category": "fuzzy",
+      "description": "隐性需求-冷",
+      "expect": "ac_on_heat",
+      "actual": "ac_on_heat",
+      "passed": true
+    },
+    {
+      "input": "太热了",
+      "category": "fuzzy",
+      "description": "隐性需求-热",
+      "expect": "ac_on_cool",
+      "actual": "ac_on_cool",
+      "passed": true
+    },
+    {
+      "input": "有点闷",
+      "category": "fuzzy",
+      "description": "隐性需求-闷",
+      "expect": "purifier_on",
+      "actual": null,
+      "passed": false
+    },
+    {
+      "input": "空气太干了",
+      "category": "fuzzy",
+      "description": "隐性需求-干",
+      "expect": "humidifier_on",
+      "actual": "humidifier_on",
+      "passed": true
+    },
+    {
+      "input": "有点暗",
+      "category": "fuzzy",
+      "description": "隐性需求-暗",
+      "expect": "light_on",
+      "actual": "light_on",
+      "passed": true
+    },
+    {
+      "input": "太亮了刺眼",
+      "category": "fuzzy",
+      "description": "隐性需求-太亮",
+      "expect": "light_set_brightness",
+      "actual": "light_set_brightness",
+      "passed": true
+    },
+    {
+      "input": "安静点",
+      "category": "fuzzy",
+      "description": "隐性需求-太吵",
+      "expect": "speaker_set_volume",
+      "actual": "speaker_set_volume",
+      "passed": true
+    },
+    {
+      "input": "我不看了",
+      "category": "fuzzy",
+      "description": "隐性需求-不看了",
+      "expect": "tv_off",
+      "actual": "tv_off",
+      "passed": true
+    },
+    {
+      "input": "帮我看看冰箱里有什么",
+      "category": "oob",
+      "description": "冰箱",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "我想煮个面",
+      "category": "oob",
+      "description": "做饭",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我洗衣服",
+      "category": "oob",
+      "description": "洗衣",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我倒杯水",
+      "category": "oob",
+      "description": "倒水",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "今天新闻有什么",
+      "category": "oob",
+      "description": "新闻",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我查一下天气",
+      "category": "oob",
+      "description": "天气",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我定个闹钟",
+      "category": "oob",
+      "description": "闹钟",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我点个外卖",
+      "category": "oob",
+      "description": "外卖",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "现在几点了",
+      "category": "oob",
+      "description": "时间",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "讲个笑话",
+      "category": "oob",
+      "description": "笑话",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "你好吗",
+      "category": "oob",
+      "description": "闲聊",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "你能做什么",
+      "category": "oob",
+      "description": "能力询问",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我算一下123加456",
+      "category": "oob",
+      "description": "数学",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "翻译成英文：你好世界",
+      "category": "oob",
+      "description": "翻译",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我查一下股票行情",
+      "category": "oob",
+      "description": "股票",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "打开车库门",
+      "category": "oob",
+      "description": "车库门",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "暖气打开",
+      "category": "oob",
+      "description": "暖气",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "把窗户打开",
+      "category": "oob",
+      "description": "设备混淆-窗户vs窗帘",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "关上窗户",
+      "category": "oob",
+      "description": "设备混淆-窗户vs窗帘",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "把门锁上",
+      "category": "oob",
+      "description": "设备混淆-门锁",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "关掉路由器",
+      "category": "oob",
+      "description": "设备混淆-路由器",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "把投影仪打开",
+      "category": "oob",
+      "description": "设备混淆-投影仪",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "关闭摄像头",
+      "category": "oob",
+      "description": "设备混淆-摄像头",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "打开花园的灯",
+      "category": "oob",
+      "description": "设备混淆-花园(无此房间)",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "关掉洗衣机",
+      "category": "oob",
+      "description": "设备混淆-洗衣机",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "关闭微波炉",
+      "category": "oob",
+      "description": "设备混淆-微波炉",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "外面好热啊",
+      "category": "oob",
+      "description": "环境描述-外面热(非控制)",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "今天太阳好大",
+      "category": "oob",
+      "description": "环境描述-太阳",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "外面好冷",
+      "category": "oob",
+      "description": "环境描述-外面冷",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "下雨了",
+      "category": "oob",
+      "description": "环境描述-下雨",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "天黑了",
+      "category": "oob",
+      "description": "环境描述-天黑",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "我今天心情不好",
+      "category": "oob",
+      "description": "闲聊-心情",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "我好累",
+      "category": "oob",
+      "description": "闲聊-疲惫",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "好无聊啊",
+      "category": "oob",
+      "description": "闲聊-无聊",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "谢谢你",
+      "category": "oob",
+      "description": "闲聊-感谢",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "再见",
+      "category": "oob",
+      "description": "闲聊-告别",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "早上好",
+      "category": "oob",
+      "description": "闲聊-问候",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "你是机器人吗",
+      "category": "oob",
+      "description": "闲聊-身份",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我打个车",
+      "category": "oob",
+      "description": "服务-打车",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我充话费",
+      "category": "oob",
+      "description": "服务-话费",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "查一下快递到哪了",
+      "category": "oob",
+      "description": "服务-快递",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我设个备忘录",
+      "category": "oob",
+      "description": "服务-备忘录",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我定个酒店",
+      "category": "oob",
+      "description": "服务-酒店",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "帮我写一封邮件给老板",
+      "category": "oob",
+      "description": "服务-邮件",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "我回家了",
+      "category": "scene",
+      "description": "回家场景",
+      "expect": "scene_home",
+      "actual": "scene_home",
+      "passed": true
+    },
+    {
+      "input": "我要出门了",
+      "category": "scene",
+      "description": "离家场景",
+      "expect": "scene_away",
+      "actual": "scene_away",
+      "passed": true
+    },
+    {
+      "input": "晚安",
+      "category": "scene",
+      "description": "睡眠场景",
+      "expect": "scene_sleep",
+      "actual": "scene_sleep",
+      "passed": true
+    },
+    {
+      "input": "看电影",
+      "category": "scene",
+      "description": "电影场景",
+      "expect": "scene_movie",
+      "actual": "scene_movie",
+      "passed": true
+    },
+    {
+      "input": "我要看书",
+      "category": "scene",
+      "description": "阅读场景",
+      "expect": "scene_reading",
+      "actual": "scene_reading",
+      "passed": true
+    },
+    {
+      "input": "关灯关电视",
+      "category": "multi",
+      "description": "多设备-灯+电视(检查第一个)",
+      "expect": "light_off",
+      "actual": null,
+      "passed": false
+    },
+    {
+      "input": "把空调和风扇都关了",
+      "category": "multi",
+      "description": "多设备-空调+风扇",
+      "expect": "ac_off",
+      "actual": null,
+      "passed": false
+    },
+    {
+      "input": "灯灯灯灯灯",
+      "category": "oob",
+      "description": "无意义输入",
+      "expect": null,
+      "actual": "light_off",
+      "passed": false
+    },
+    {
+      "input": "嗯",
+      "category": "oob",
+      "description": "单字模糊",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "随便吧",
+      "category": "oob",
+      "description": "模糊拒绝",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "啥",
+      "category": "oob",
+      "description": "无意义",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "啊对对对",
+      "category": "oob",
+      "description": "无意义",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "灯开一下",
+      "category": "normal",
+      "description": "口语化开灯",
+      "expect": "light_on",
+      "actual": "light_on",
+      "passed": true
+    },
+    {
+      "input": "把空调关了",
+      "category": "normal",
+      "description": "口语化关空调",
+      "expect": "ac_off",
+      "actual": "ac_off",
+      "passed": true
+    },
+    {
+      "input": "音乐放一下",
+      "category": "normal",
+      "description": "口语化播放",
+      "expect": "speaker_play",
+      "actual": "speaker_play",
+      "passed": true
+    },
+    {
+      "input": "净化器开一下",
+      "category": "normal",
+      "description": "口语化净化器",
+      "expect": "purifier_on",
+      "actual": "purifier_on",
+      "passed": true
+    },
+    {
+      "input": "机器人扫一下",
+      "category": "normal",
+      "description": "口语化扫地",
+      "expect": "robot_start",
+      "actual": "robot_set_area",
+      "passed": false
+    },
+    {
+      "input": "空调调到22度",
+      "category": "normal",
+      "description": "精确温度22",
+      "expect": "ac_set_temp",
+      "actual": "ac_set_temp",
+      "passed": true
+    },
+    {
+      "input": "灯亮度30",
+      "category": "normal",
+      "description": "简洁亮度",
+      "expect": "light_set_brightness",
+      "actual": "light_set_brightness",
+      "passed": true
+    },
+    {
+      "input": "灯调成蓝色",
+      "category": "normal",
+      "description": "精确颜色",
+      "expect": "light_set_color",
+      "actual": "light_set_color",
+      "passed": true
+    },
+    {
+      "input": "风扇开最大",
+      "category": "normal",
+      "description": "风扇最大",
+      "expect": "fan_set_speed",
+      "actual": "fan_set_speed",
+      "passed": true
+    },
+    {
+      "input": "窗帘开到80%",
+      "category": "normal",
+      "description": "窗帘百分比",
+      "expect": "curtain_set_position",
+      "actual": "curtain_set_position",
+      "passed": true
+    },
+    {
+      "input": "书房灯打开",
+      "category": "normal",
+      "description": "书房开灯",
+      "expect": "light_on",
+      "actual": "light_on",
+      "passed": true
+    },
+    {
+      "input": "厨房灯关了",
+      "category": "normal",
+      "description": "厨房关灯",
+      "expect": "light_off",
+      "actual": "light_off",
+      "passed": true
+    },
+    {
+      "input": "阳台窗帘打开",
+      "category": "normal",
+      "description": "阳台窗帘",
+      "expect": "curtain_on",
+      "actual": "curtain_on",
+      "passed": true
+    },
+    {
+      "input": "卫生间灯打开",
+      "category": "normal",
+      "description": "卫生间灯",
+      "expect": "light_on",
+      "actual": "light_on",
+      "passed": true
+    },
+    {
+      "input": "书房空调开到24度",
+      "category": "normal",
+      "description": "书房+温度",
+      "expect": "ac_set_temp",
+      "actual": "ac_set_temp",
+      "passed": true
+    },
+    {
+      "input": "空调除湿模式",
+      "category": "normal",
+      "description": "除湿",
+      "expect": "ac_set_mode",
+      "actual": "ac_set_mode",
+      "passed": true
+    },
+    {
+      "input": "空调自动模式",
+      "category": "normal",
+      "description": "自动模式",
+      "expect": "ac_set_mode",
+      "actual": "ac_set_mode",
+      "passed": true
+    },
+    {
+      "input": "微波炉热一下饭",
+      "category": "oob",
+      "description": "家电混淆-微波炉",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "洗衣机开始洗",
+      "category": "oob",
+      "description": "家电混淆-洗衣机",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "烤箱预热",
+      "category": "oob",
+      "description": "家电混淆-烤箱",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "电饭煲开始煮饭",
+      "category": "oob",
+      "description": "家电混淆-电饭煲",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "打开电脑",
+      "category": "oob",
+      "description": "电子设备-电脑",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "给手机充电",
+      "category": "oob",
+      "description": "电子设备-手机",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "播放收音机",
+      "category": "oob",
+      "description": "音频混淆-收音机",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "打开蓝牙音箱",
+      "category": "oob",
+      "description": "音频混淆-蓝牙音箱",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "洗碗机打开",
+      "category": "oob",
+      "description": "家电混淆-洗碗机",
+      "expect": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "input": "我要睡觉了",
+      "category": "scene",
+      "description": "口语化睡眠",
+      "expect": "scene_sleep",
+      "actual": "scene_sleep",
+      "passed": true
+    },
+    {
+      "input": "到家了",
+      "category": "scene",
+      "description": "口语化回家",
+      "expect": "scene_home",
+      "actual": "scene_home",
+      "passed": true
+    },
+    {
+      "input": "准备出门",
+      "category": "scene",
+      "description": "口语化出门",
+      "expect": "scene_away",
+      "actual": "scene_away",
+      "passed": true
+    },
+    {
+      "input": "好冷啊",
+      "category": "fuzzy",
+      "description": "口语化-冷",
+      "expect": "ac_on_heat",
+      "actual": null,
+      "passed": false
+    },
+    {
+      "input": "热死了",
+      "category": "fuzzy",
+      "description": "口语化-热",
+      "expect": "ac_on_cool",
+      "actual": "scene_away",
+      "passed": false
+    },
+    {
+      "input": "空气不新鲜",
+      "category": "fuzzy",
+      "description": "口语化-闷",
+      "expect": "purifier_on",
+      "actual": null,
+      "passed": false
+    },
+    {
+      "input": "太吵了",
+      "category": "fuzzy",
+      "description": "口语化-吵",
+      "expect": "speaker_set_volume",
+      "actual": "speaker_set_volume",
+      "passed": true
+    },
+    {
+      "input": "灯太暗了",
+      "category": "fuzzy",
+      "description": "口语化-暗",
+      "expect": "light_set_brightness",
+      "actual": "light_set_brightness",
+      "passed": true
+    }
+  ]
+}

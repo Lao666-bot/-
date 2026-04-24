@@ -1,0 +1,294 @@
+{
+  "global_slots": {
+    "room": {
+      "default": "all",
+      "options": ["living_room", "bedroom", "kitchen", "bathroom", "study", "balcony", "hallway", "all"],
+      "aliases": {
+        "客厅": "living_room", "卧室": "bedroom", "厨房": "kitchen",
+        "卫生间": "bathroom", "书房": "study", "阳台": "balcony", "走廊": "hallway",
+        "所有": "all", "全部": "all", "全屋": "all"
+      },
+      "description": "房间位置"
+    }
+  },
+
+  "events": {
+    "light_on": {
+      "type": "B",
+      "script": "./scripts/light_control",
+      "inherit_slots": ["room"],
+      "slots": {},
+      "description": "开灯"
+    },
+    "light_off": {
+      "type": "B",
+      "script": "./scripts/light_control",
+      "inherit_slots": ["room"],
+      "slots": {},
+      "description": "关灯"
+    },
+    "light_set_brightness": {
+      "type": "B",
+      "script": "./scripts/light_control",
+      "inherit_slots": ["room"],
+      "slots": {
+        "brightness": {"default": "70", "options": ["10", "20", "30", "40", "50", "60", "70", "80", "90", "100"]}
+      },
+      "description": "设置灯光亮度"
+    },
+    "light_set_color": {
+      "type": "B",
+      "script": "./scripts/light_control",
+      "inherit_slots": ["room"],
+      "slots": {
+        "color": {"default": "white", "options": ["white", "warm", "blue", "red", "green", "purple"]}
+      },
+      "description": "设置灯光颜色"
+    },
+
+    "ac_on_cool": {
+      "type": "B",
+      "script": "./scripts/ac_control",
+      "inherit_slots": ["room"],
+      "slots": {
+        "temp": {"default": "26", "options": ["16", "18", "20", "22", "24", "25", "26", "27", "28", "30"]}
+      },
+      "description": "空调开制冷"
+    },
+    "ac_on_heat": {
+      "type": "B",
+      "script": "./scripts/ac_control",
+      "inherit_slots": ["room"],
+      "slots": {
+        "temp": {"default": "26", "options": ["20", "22", "24", "26", "28", "30"]}
+      },
+      "description": "空调开制热"
+    },
+    "ac_off": {
+      "type": "A",
+      "script": "./scripts/ac_control",
+      "inherit_slots": ["room"],
+      "description": "关空调"
+    },
+    "ac_set_temp": {
+      "type": "B",
+      "script": "./scripts/ac_control",
+      "inherit_slots": ["room"],
+      "slots": {
+        "temp": {"default": "26", "options": ["16", "18", "20", "22", "24", "25", "26", "27", "28", "30"]},
+        "delta": {"default": null, "options": ["+1", "+2", "-1", "-2"]}
+      },
+      "description": "设置空调温度"
+    },
+    "ac_set_mode": {
+      "type": "B",
+      "script": "./scripts/ac_control",
+      "inherit_slots": ["room"],
+      "slots": {
+        "mode": {"default": "cool", "options": ["cool", "heat", "fan", "dehumidify", "auto"]}
+      },
+      "description": "切换空调模式"
+    },
+    "ac_set_fan": {
+      "type": "B",
+      "script": "./scripts/ac_control",
+      "inherit_slots": ["room"],
+      "slots": {
+        "speed": {"default": "auto", "options": ["low", "medium", "high", "max", "silent", "auto"]}
+      },
+      "description": "设置空调风速"
+    },
+
+    "curtain_on": {
+      "type": "A",
+      "script": "./scripts/curtain_control",
+      "inherit_slots": ["room"],
+      "description": "开窗帘"
+    },
+    "curtain_off": {
+      "type": "A",
+      "script": "./scripts/curtain_control",
+      "inherit_slots": ["room"],
+      "description": "关窗帘"
+    },
+    "curtain_set_position": {
+      "type": "B",
+      "script": "./scripts/curtain_control",
+      "inherit_slots": ["room"],
+      "slots": {
+        "position": {"default": "50", "options": ["10", "20", "30", "40", "50", "60", "70", "80", "90"]}
+      },
+      "description": "设置窗帘位置(0=全关,100=全开)"
+    },
+
+    "speaker_play": {
+      "type": "A",
+      "script": "./scripts/speaker_control",
+      "inherit_slots": [],
+      "slots": {
+        "playlist": {"default": null, "options": ["周杰伦", "轻音乐", "白噪音"]}
+      },
+      "description": "播放音乐"
+    },
+    "speaker_pause": {
+      "type": "A",
+      "script": "./scripts/speaker_control",
+      "inherit_slots": [],
+      "description": "暂停播放"
+    },
+    "speaker_stop": {
+      "type": "A",
+      "script": "./scripts/speaker_control",
+      "inherit_slots": [],
+      "description": "停止播放"
+    },
+    "speaker_next": {
+      "type": "A",
+      "script": "./scripts/speaker_control",
+      "inherit_slots": [],
+      "description": "下一首"
+    },
+    "speaker_prev": {
+      "type": "A",
+      "script": "./scripts/speaker_control",
+      "inherit_slots": [],
+      "description": "上一首"
+    },
+    "speaker_set_volume": {
+      "type": "B",
+      "script": "./scripts/speaker_control",
+      "inherit_slots": [],
+      "slots": {
+        "volume": {"default": "50", "options": ["0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100"]}
+      },
+      "description": "设置音量"
+    },
+
+    "tv_on": {
+      "type": "A",
+      "script": "./scripts/tv_control",
+      "inherit_slots": [],
+      "description": "开电视"
+    },
+    "tv_off": {
+      "type": "A",
+      "script": "./scripts/tv_control",
+      "inherit_slots": [],
+      "description": "关电视"
+    },
+    "tv_set_channel": {
+      "type": "B",
+      "script": "./scripts/tv_control",
+      "inherit_slots": [],
+      "slots": {
+        "channel": {"default": "next", "options": ["CCTV1", "CCTV5", "湖南卫视", "浙江卫视", "体育频道", "next"]}
+      },
+      "description": "切换频道"
+    },
+    "tv_set_volume": {
+      "type": "B",
+      "script": "./scripts/tv_control",
+      "inherit_slots": [],
+      "slots": {
+        "volume": {"default": "50", "options": ["0", "10", "20", "30", "40", "50", "60", "70", "80"]}
+      },
+      "description": "设置电视音量"
+    },
+
+    "robot_start": {
+      "type": "A",
+      "script": "./scripts/robot_control",
+      "inherit_slots": [],
+      "description": "启动扫地机器人"
+    },
+    "robot_charge": {
+      "type": "A",
+      "script": "./scripts/robot_control",
+      "inherit_slots": [],
+      "description": "机器人回充"
+    },
+    "robot_set_area": {
+      "type": "B",
+      "script": "./scripts/robot_control",
+      "inherit_slots": [],
+      "slots": {
+        "area": {"default": "all", "options": ["客厅", "卧室", "厨房", "all"]}
+      },
+      "description": "设置清扫区域"
+    },
+
+    "fan_on": {
+      "type": "A",
+      "script": "./scripts/fan_control",
+      "inherit_slots": [],
+      "description": "开风扇"
+    },
+    "fan_off": {
+      "type": "A",
+      "script": "./scripts/fan_control",
+      "inherit_slots": [],
+      "description": "关风扇"
+    },
+    "fan_set_speed": {
+      "type": "B",
+      "script": "./scripts/fan_control",
+      "inherit_slots": [],
+      "slots": {
+        "speed": {"default": "medium", "options": ["low", "medium", "high", "max"]}
+      },
+      "description": "设置风扇转速"
+    },
+
+    "humidifier_on": {
+      "type": "A",
+      "script": "./scripts/humidifier_control",
+      "inherit_slots": [],
+      "description": "开加湿器"
+    },
+    "humidifier_off": {
+      "type": "A",
+      "script": "./scripts/humidifier_control",
+      "inherit_slots": [],
+      "description": "关加湿器"
+    },
+    "humidifier_set_level": {
+      "type": "B",
+      "script": "./scripts/humidifier_control",
+      "inherit_slots": [],
+      "slots": {
+        "level": {"default": "medium", "options": ["low", "medium", "high", "max"]}
+      },
+      "description": "设置加湿器档位"
+    },
+
+    "purifier_on": {
+      "type": "A",
+      "script": "./scripts/purifier_control",
+      "inherit_slots": [],
+      "description": "开空气净化器"
+    },
+    "purifier_off": {
+      "type": "A",
+      "script": "./scripts/purifier_control",
+      "inherit_slots": [],
+      "description": "关空气净化器"
+    },
+    "purifier_set_speed": {
+      "type": "B",
+      "script": "./scripts/purifier_control",
+      "inherit_slots": [],
+      "slots": {
+        "speed": {"default": "auto", "options": ["low", "medium", "high", "max", "auto"]}
+      },
+      "description": "设置净化器风速"
+    }
+  },
+
+  "scenes": {
+    "scene_home":   ["light_on", "ac_on_cool", "curtain_on"],
+    "scene_away":   ["light_off", "ac_off", "curtain_off", "tv_off", "speaker_stop"],
+    "scene_sleep":  ["light_off", "tv_off", "speaker_stop", "curtain_off", "ac_on_cool"],
+    "scene_movie":  ["light_off", "curtain_off", "tv_on", "speaker_set_volume"],
+    "scene_reading":["light_set_brightness", "ac_on_cool", "speaker_stop"]
+  }
+}

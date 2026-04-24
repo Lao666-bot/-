@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# 训练产物 & 大模型权重
+Qwen3.5-0.8B/
+smart_home_lora/
+alpaca-chinese-dataset/
+
+# BERT 失败实验（393MB each，保留代码和数据定义）
+bert_nlu_model/
+bert_nlu_model_v2/
+bert_nlu_model_v3/
+bert_nlu_data/bert_base/
+bert_nlu_data/bert_tokenizer/
+
+# 训练日志
+train.log.err
+*.log
+
+# 敏感配置（含 API Key）
+cloud_config.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# 归档（失败实验/旧脚本）
+archive/
