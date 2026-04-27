@@ -1,53 +1,73 @@
-# 智能家居语音控制系统 — 三层路由架构
+# 智能家居语音控制系统 — 四层路由架构
 
 ```
-用户语音输入
+语音输入
     ↓
 ┌─────────────────────────────────────────┐
-│  Layer 1: TextCNN (~2ms)                │
+│  L0: 正则预过滤                         │
+│  简单规则直跳执行，跳过模型推理          │
+├─────────────────────────────────────────┤
+│  L1: TextCNN (~2ms, 176K参数, 1MB)     │
 │  高置信度意图分类 → 直接执行             │
-│  176K 参数，覆盖 80%+ 常规指令          │
+│  覆盖 80%+ 常规指令，CPU 可跑           │
 ├─────────────────────────────────────────┤
-│  Layer 2: Qwen3.5-0.8B (~200ms)         │
-│  模糊指令/上下文推理/日常对话            │
-│  LoRA 微调，处理 0.8B 能覆盖的智能需求   │
+│  L2: Qwen3.5-0.8B + LoRA (~200ms)      │
+│  模糊指令 / 上下文推理 / 日常对话        │
+│  输出 JSON 结构化动作或自然语言回复      │
 ├─────────────────────────────────────────┤
-│  Layer 3: 云端大模型 (~600ms)            │
-│  开放域/联网搜索/复杂规划                │
-│  Qwen API 兜底，终极处理能力             │
+│  L2.5: Scheduler                       │
+│  Timer / Rule / Delay 三类任务引擎      │
+├─────────────────────────────────────────┤
+│  L3: 云端大模型 (~600ms)                │
+│  开放域 / 联网搜索 / 复杂规划           │
+│  L2 主动上报 (action=cloud) 或兜底      │
 └─────────────────────────────────────────┘
 ```
 
 ## 路由策略
 
-- `confidence >= 0.85` → L1 TextCNN 直接执行
-- `0.20 < confidence < 0.85` → L2 Qwen-0.8B 推理
-- `confidence <= 0.20` 或 L2 给出 null → L3 云端兜底
+| 条件 | 路由 | 说明 |
+|---|---|---|
+| L0 正则命中 | 直跳执行 | "开灯"、"开灯关电视"等 |
+| `confidence >= 0.85` | L1 直达 | TextCNN 高置信 |
+| `0.20 < confidence < 0.85` | L2 推理 | 0.8B 处理 |
+| `confidence <= 0.20` | L3 云端 | 兜底 |
+| L2 输出自然语言 | 结束 | L2 已处理 |
+| L2 `action=cloud` | L3 上报 | 主动上报 |
 
 ## 项目结构
 
 ```
 .
-├── interactive.py          # 主入口 — 三层路由交互
-├── textcnn_infer.py        # L1: TextCNN 推理（字符级，176K 参数）
+├── interactive.py          # 主入口 — 四层路由交互 + 事件执行
+├── textcnn_infer.py        # L1: TextCNN 推理（字符级，预分配 GPU buffer）
 ├── textcnn_train.py        # L1: TextCNN 训练脚本
-├── textcnn_benchmark.py    # L1: TextCNN vs 0.8B 对比测试
 ├── lora_train.py           # L2: Qwen3.5-0.8B LoRA 微调
+├── build_mixed_data.py     # 训练数据生成/更新（增量去重）
 ├── skill_executor.py       # EventBus 事件执行引擎（A+B 混合模式）
-├── event_registry.json     # 事件注册表（A类/B类/场景）
+├── event_registry.json     # 事件注册表（A类/B类/场景 + HA 映射）
+├── scheduler.py            # L2.5: Timer/Rule/Delay 三类任务引擎
 ├── cloud_service.py        # L3: 云端大模型服务
-├── cloud_config.json       # L3: 云端 API 配置
-├── smart_home_data.json    # 训练数据（405条）
-├── textcnn_model/          # L1: TextCNN 模型权重（1MB）
-├── bert_nlu.py             # [归档] BERT NLU 尝试（失败实验）
-├── test_three_layer.py     # 三层路由自动化测试
-└── benchmark_result.json   # Benchmark 结果数据
+├── cloud_config.json       # L3: 云端 API 配置（含 key，已 gitignore）
+│
+├── tests/
+│   ├── test_three_layer.py     # 三层路由自动化测试
+│   ├── test_complex.py         # 复杂场景测试（command_type 评分）
+│   ├── test_offline.py         # 断网 fallback 测试
+│   └── *.json                  # 测试结果快照
+│
+├── textcnn_model/              # L1: TextCNN 权重（1MB）
+├── smart_home_lora/
+│   ├── lora_adapter/           # LoRA 适配器（24MB）
+│   └── merged_model/           # 合并后的完整模型（1.4GB）
+├── Qwen3.5-0.8B/              # 基座模型权重（3.4GB，已 gitignore）
+└── mixed_train_data.json       # 训练数据（645条，已 gitignore）
 ```
 
 ## 快速开始
 
 ```bash
-# 环境要求: conda env llm_micro (PyTorch + transformers + peft)
+# 环境要求: conda env llm_micro (PyTorch nightly cu128 + transformers + peft)
 conda activate llm_micro
 
 # DRY-RUN 模式（仅看路由效果，不执行脚本）
@@ -59,15 +79,19 @@ python interactive.py --exec
 # L1-ONLY 模式（仅 TextCNN，适用于板子端）
 python interactive.py --l1-only
 
-# 运行三层路由测试
-python test_three_layer.py
+# 重新生成训练数据（增量，不会丢已有数据）
+python build_mixed_data.py
+
+# 运行测试
+python tests/test_three_layer.py
+python tests/test_complex.py
 ```
 
 ## 交互命令
 
 | 命令 | 说明 |
 |---|---|
-| 直接输入 | L1→L2→L3 自动路由 |
+| 直接输入 | L0→L1→L2→L3 自动路由 |
 | `:q` / `quit` | 退出 |
 | `:events` | 列出所有已注册事件 |
 | `:layer1 <文本>` | 查看 TextCNN top-5 意图+路由预测 |
@@ -98,3 +122,15 @@ python test_three_layer.py
 | 模糊/省略 | 弱 | 强 |
 | 多设备 | 不支持 | 支持 |
 | 部署要求 | CPU 即可 | GPU |
+
+### 部署架构（局域网）
+
+```
+IMX6ULL 板子 (512MB)          推理服务器 (PC/小主机, GPU)
+┌─────────────────┐           ┌──────────────────────┐
+│ ASR (~150MB)    │           │ TextCNN (1MB)        │
+│ YOLO (~50MB)    │◄─WS JSON─►│ 0.8B+LoRA (需GPU)    │
+│ WS 客户端       │           │ WS Server + 路由逻辑  │
+└─────────────────┘           │ HA WebSocket Client  │
+                              └──────────────────────┘
+```

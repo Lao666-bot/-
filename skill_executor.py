@@ -43,6 +43,8 @@ class EventBus:
         self._event_meta: dict[str, dict] = {}
         # 全局槽位（如 room）
         self._global_slots: dict[str, dict] = {}
+        # HA 执行器（可选，由 interactive.py 注入）
+        self._ha_executor = None
 
     # ── 注册 ──
 
@@ -209,6 +211,13 @@ class EventBus:
 
         # 逐个 invoke 订阅者
         ok = True
+
+        # ── HA 执行模式 ──
+        if self._ha_executor is not None and self._ha_client_connected:
+            ha_ok = self._ha_executor.execute(event, resolved)
+            return ha_ok
+
+        # ── 脚本执行模式（默认）──
         for sub in subscribers:
             if "callback" in sub:
                 try:
@@ -260,6 +269,23 @@ class EventBus:
         except Exception as e:
             print(f"  [ERROR] {cmd_str}: {e}")
             return False
+
+    # ── HA 模式切换 ──
+
+    def set_ha_executor(self, ha_executor, connected: bool = True):
+        """设置 HA 执行器。设置后 dispatch 将走 HA API 而非本地脚本。
+
+        Args:
+            ha_executor: HAExecutor 实例
+            connected:   HA 是否已连通（False 时走 DRY-RUN 逻辑）
+        """
+        self._ha_executor = ha_executor
+        self._ha_client_connected = connected
+
+    def disable_ha(self):
+        """禁用 HA 模式，恢复脚本执行。"""
+        self._ha_executor = None
+        self._ha_client_connected = False
 
     # ── 白名单校验（公开方法） ──
 

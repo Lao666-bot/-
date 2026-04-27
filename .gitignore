@@ -9,18 +9,16 @@ build/
 # 训练产物 & 大模型权重
 Qwen3.5-0.8B/
 smart_home_lora/
-alpaca-chinese-dataset/
+textcnn_model/
 
-# BERT 失败实验（393MB each，保留代码和数据定义）
-bert_nlu_model/
-bert_nlu_model_v2/
-bert_nlu_model_v3/
-bert_nlu_data/bert_base/
-bert_nlu_data/bert_tokenizer/
+# 训练数据（体积大，按需生成）
+mixed_train_data.json
 
-# 训练日志
-train.log.err
-*.log
+# 训练数据备份 & 补丁
+*.bak
+*.bak.*
+train_device_alias_patch.json
+merge_train_patch.py
 
 # 敏感配置（含 API Key）
 cloud_config.json
@@ -33,8 +31,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# 归档（失败实验/旧脚本）
-archive/
-
-# 临时诊断脚本
-diag_*.py
+# 测试输出
+tests/*.json

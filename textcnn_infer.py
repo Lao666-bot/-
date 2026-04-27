@@ -31,8 +31,9 @@ class TextCNN(nn.Module):
 
 
 class TextCNNInference:
-    def __init__(self, model_dir=None):
+    def __init__(self, model_dir=None, max_len=32):
         model_dir = model_dir or MODEL_DIR
+        self.max_len = max_len
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
         with open(os.path.join(model_dir, "vocab.json"), "r", encoding="utf-8") as f:
@@ -47,18 +48,28 @@ class TextCNNInference:
                                               map_location=self.device, weights_only=True))
         self.model.to(self.device)
         self.model.eval()
+
+        # 预分配推理 buffer，避免每次调用都新建 tensor + GPU 拷贝
+        self._buffer = torch.zeros(1, max_len, dtype=torch.long, device=self.device)
         print(f"[TextCNN] 加载完成 (device={self.device}, classes={num_classes})")
 
-    def encode(self, text, max_len=32):
+    def encode(self, text, max_len=None):
+        max_len = max_len or self.max_len
         ids = [self.char2id.get(ch, 1) for ch in text[:max_len]]
         ids += [0] * (max_len - len(ids))
         return ids
 
+    def _fill_buffer(self, text):
+        """将编码结果写入预分配 buffer，避免重复分配内存。"""
+        ids = self.encode(text)
+        self._buffer[0, :] = 0  # 清零
+        self._buffer[0, :len(ids)] = torch.tensor(ids, dtype=torch.long)
+        return self._buffer
+
     def predict(self, text):
         """返回 {"event": "xxx", "confidence": 0.95} 或 {"event": null, "confidence": 0.95}"""
-        ids = torch.tensor([self.encode(text)], dtype=torch.long).to(self.device)
         with torch.no_grad():
-            logits = self.model(ids)
+            logits = self.model(self._fill_buffer(text))
             probs = torch.softmax(logits, dim=-1)
             confidence, intent_id = probs.max(dim=-1)
             confidence = confidence.item()
@@ -69,9 +80,8 @@ class TextCNNInference:
 
     def predict_with_details(self, text, top_k=3):
         """返回详细信息：top-k 意图 + 置信度，用于路由决策"""
-        ids = torch.tensor([self.encode(text)], dtype=torch.long).to(self.device)
         with torch.no_grad():
-            logits = self.model(ids)
+            logits = self.model(self._fill_buffer(text))
             probs = torch.softmax(logits, dim=-1)
         topk_probs, topk_ids = probs.topk(top_k, dim=-1)
         results = []

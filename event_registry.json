@@ -12,6 +12,87 @@
     }
   },
 
+  "_ha_entities": {
+    "_comment": "event 名中的 room 前缀映射到 HA 的 entity_id 模板（{room} 会被替换为实际房间值）",
+    "light": {
+      "living_room": "light.living_room",
+      "bedroom": "light.bedroom",
+      "kitchen": "light.kitchen",
+      "bathroom": "light.bathroom",
+      "study": "light.study",
+      "balcony": "light.balcony",
+      "hallway": "light.hallway"
+    },
+    "climate": {
+      "living_room": "climate.living_room",
+      "bedroom": "climate.bedroom",
+      "study": "climate.study"
+    },
+    "cover": {
+      "living_room": "cover.living_room",
+      "bedroom": "cover.bedroom",
+      "kitchen": "cover.kitchen",
+      "study": "cover.study"
+    },
+    "media_player": {
+      "living_room": "media_player.living_room",
+      "bedroom": "media_player.bedroom"
+    },
+    "switch": {
+      "default": "switch.robot_vacuum"
+    },
+    "fan": {
+      "living_room": "fan.living_room",
+      "bedroom": "fan.bedroom"
+    },
+    "humidifier": {
+      "living_room": "humidifier.living_room",
+      "bedroom": "humidifier.bedroom"
+    },
+    "air_quality": {
+      "living_room": "air_quality.living_room"
+    }
+  },
+
+  "_ha_services": {
+    "_comment": "event 名到 HA service 调用的映射。multi: 表示需要调用多个 service。",
+    "light_on":              {"domain": "light",         "service": "turn_on"},
+    "light_off":             {"domain": "light",         "service": "turn_off"},
+    "light_set_brightness":  {"domain": "light",         "service": "turn_on",   "params_map": {"brightness": "brightness_pct"}},
+    "light_set_color":       {"domain": "light",         "service": "turn_on",   "params_map": {"color": "rgb_color"}, "_note": "需额外做颜色名→RGB转换"},
+    "ac_on_cool":            {"domain": "climate",       "service": "set_hvac_mode", "params_map": {"_fixed": {"hvac_mode": "cool"}}},
+    "ac_on_heat":            {"domain": "climate",       "service": "set_hvac_mode", "params_map": {"_fixed": {"hvac_mode": "heat"}}},
+    "ac_off":                {"domain": "climate",       "service": "turn_off"},
+    "ac_set_temp":           {"domain": "climate",       "service": "set_temperature", "params_map": {"temp": "temperature"}},
+    "ac_set_mode":           {"domain": "climate",       "service": "set_hvac_mode", "params_map": {"mode": "hvac_mode"}},
+    "ac_set_fan":            {"domain": "climate",       "service": "set_fan_mode", "params_map": {"speed": "fan_mode"}},
+    "curtain_on":            {"domain": "cover",         "service": "open_cover"},
+    "curtain_off":           {"domain": "cover",         "service": "close_cover"},
+    "curtain_set_position":  {"domain": "cover",         "service": "set_cover_position", "params_map": {"position": "position"}},
+    "speaker_play":          {"domain": "media_player",  "service": "play_media", "params_map": {"playlist": "media_content_id"}, "_note": "需歌单映射表"},
+    "speaker_pause":         {"domain": "media_player",  "service": "media_pause"},
+    "speaker_stop":          {"domain": "media_player",  "service": "media_stop"},
+    "speaker_next":          {"domain": "media_player",  "service": "media_next_track"},
+    "speaker_prev":          {"domain": "media_player",  "service": "media_previous_track"},
+    "speaker_set_volume":    {"domain": "media_player",  "service": "volume_set", "params_map": {"volume": "volume_level"}},
+    "tv_on":                 {"domain": "media_player",  "service": "turn_on",   "entity_key": "tv"},
+    "tv_off":                {"domain": "media_player",  "service": "turn_off",  "entity_key": "tv"},
+    "tv_set_channel":        {"domain": "media_player",  "service": "play_media", "params_map": {"channel": "media_content_id"}, "entity_key": "tv", "_note": "需频道映射表"},
+    "tv_set_volume":         {"domain": "media_player",  "service": "volume_set", "params_map": {"volume": "volume_level"}, "entity_key": "tv"},
+    "robot_start":           {"domain": "switch",        "service": "turn_on",   "entity_key": "robot"},
+    "robot_charge":          {"domain": "switch",        "service": "turn_on",   "entity_key": "robot_charge", "_note": "若 HA 无独立充电开关，需自定义脚本"},
+    "robot_set_area":        {"domain": "vacuum",        "service": "send_command", "params_map": {"area": "command"}, "_note": "HA 原生不支持分区清扫，需集成自定义"},
+    "fan_on":                {"domain": "fan",           "service": "turn_on"},
+    "fan_off":               {"domain": "fan",           "service": "turn_off"},
+    "fan_set_speed":         {"domain": "fan",           "service": "set_percentage", "params_map": {"speed": "percentage"}, "_note": "需 speed→percentage 映射"},
+    "humidifier_on":         {"domain": "humidifier",    "service": "turn_on"},
+    "humidifier_off":        {"domain": "humidifier",    "service": "turn_off"},
+    "humidifier_set_level":  {"domain": "humidifier",    "service": "set_humidity", "params_map": {"level": "humidity", "_fixed": {}}},
+    "purifier_on":           {"domain": "fan",           "service": "turn_on",   "entity_key": "purifier"},
+    "purifier_off":          {"domain": "fan",           "service": "turn_off",  "entity_key": "purifier"},
+    "purifier_set_speed":    {"domain": "fan",           "service": "set_percentage", "params_map": {"speed": "percentage"}, "entity_key": "purifier", "_note": "需 speed→percentage 映射"}
+  },
+
   "events": {
     "light_on": {
       "type": "B",

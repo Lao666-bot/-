@@ -28,7 +28,7 @@ from trl import SFTTrainer, SFTConfig
 # ── 路径配置 ──
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "Qwen3.5-0.8B")
-DATA_PATH = os.path.join(BASE_DIR, "smart_home_data.json")
+DATA_PATH = os.path.join(BASE_DIR, "mixed_train_data.json")
 OUTPUT_DIR = os.path.join(BASE_DIR, "smart_home_lora")
 
 # ── GPU 检查 ──
@@ -53,12 +53,13 @@ bnb_config = BitsAndBytesConfig(
     bnb_4bit_use_double_quant=True,
 )
 
-print("[INFO] 加载模型 (4-bit QLoRA)...")
+print("[INFO] 加载模型 (4-bit QLoRA + Flash-Attention-2)...")
 model = AutoModelForCausalLM.from_pretrained(
     MODEL_PATH,
     quantization_config=bnb_config,
     device_map="auto",
     trust_remote_code=True,
+    attn_implementation="flash_attention_2",
 )
 model.config.use_cache = False  # 训练时关闭 KV cache
 
@@ -105,7 +106,7 @@ print(dataset[0]["text"][:400])
 print("...\n")
 
 # ── 5. 训练参数（trl 1.x 用 SFTConfig）──
-# 154条数据 × 15 epochs = 2310 次训练，约3-5分钟
+# 645条数据 × 15 epochs ≈ 600 次训练，约5-8分钟
 sft_config = SFTConfig(
     output_dir=OUTPUT_DIR,
     num_train_epochs=15,                      # 数据量增大，适当减少 epochs
@@ -137,9 +138,9 @@ trainer = SFTTrainer(
 print("=" * 55)
 print("  智能家居控制模型 — 开始训练")
 print(f"  模型: Qwen3.5-0.8B + LoRA r=16 (4-bit QLoRA)")
-print(f"  数据: {len(dataset)} 条 | Epochs: 20")
+print(f"  数据: {len(dataset)} 条 | Epochs: 15")
 print(f"  Batch: 4 x GradAccum: 4 (有效 batch=16)")
-print(f"  输出: 事件驱动 JSON (EventBus skill calling)")
+print(f"  输出: 设备控制 JSON + 自然语言对话 (混合模式)")
 print(f"  注册表: event_registry.json")
 print("=" * 55)
 

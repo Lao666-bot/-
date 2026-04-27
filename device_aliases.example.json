@@ -1,0 +1,60 @@
+{
+  "_comment": "设备别名配置。支持自动发现（从 HA 拉取）+ 自定义别名叠加。",
+  "_usage": "复制为 device_aliases.json，自定义别名和自动发现会自动合并。",
+  "_fields": {
+    "discovered": "自动从 HA 发现的实体（程序自动生成，勿手动编辑）",
+    "custom_aliases": "用户自定义别名（手动维护，优先于 discovered）",
+    "custom_entities": "用户自定义实体（用于 HA 中不存在的虚拟设备，手动维护）"
+  },
+
+  "discovered": {},
+
+  "custom_aliases": {
+    "_comment": "格式：别名(小写) → entity_id。支持一个实体多个别名。",
+    "星星灯":   "light.bedroom_star",
+    "小夜灯":   "light.bedroom_star",
+    "床头灯":   "light.bedroom_bedside",
+    "阅读灯":   "light.bedroom_bedside",
+    "主灯":     "light.living_room_main",
+    "客厅大灯": "light.living_room_main",
+    "吸顶灯":   "light.living_room_main",
+    "氛围灯":   "light.living_room_ambient",
+    "灯带":     "light.living_room_strip",
+    "彩灯":     "light.living_room_strip",
+    "投影仪":   "media_player.living_room_projector"
+  },
+
+  "custom_entities": {
+    "_comment": "自定义实体（不在 HA 中的虚拟设备，脚本模式使用）",
+    "light.bedroom_star": {
+      "room": "bedroom",
+      "domain": "light",
+      "friendly_name": "星星灯"
+    },
+    "light.bedroom_bedside": {
+      "room": "bedroom",
+      "domain": "light",
+      "friendly_name": "床头灯"
+    },
+    "light.living_room_main": {
+      "room": "living_room",
+      "domain": "light",
+      "friendly_name": "客厅主灯"
+    },
+    "light.living_room_ambient": {
+      "room": "living_room",
+      "domain": "light",
+      "friendly_name": "氛围灯"
+    },
+    "light.living_room_strip": {
+      "room": "living_room",
+      "domain": "light",
+      "friendly_name": "灯带"
+    },
+    "media_player.living_room_projector": {
+      "room": "living_room",
+      "domain": "media_player",
+      "friendly_name": "投影仪"
+    }
+  }
+}
