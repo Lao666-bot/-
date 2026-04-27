@@ -214,8 +214,8 @@ class EventBus:
 
         # ── HA 执行模式 ──
         if self._ha_executor is not None and self._ha_client_connected:
-            ha_ok = self._ha_executor.execute(event, resolved)
-            return ha_ok
+            ha_result = self._ha_executor.execute(event, resolved)
+            return ha_result  # 返回结构化结果 dict（而非 bool）
 
         # ── 脚本执行模式（默认）──
         for sub in subscribers:

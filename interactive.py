@@ -64,6 +64,7 @@ LAYER2_SYSTEM_PROMPT = (
     "2. 非设备控制（日常对话、闲聊、问询等）→ 用自然语言直接回复\n"
     "约束：只输出用户明确提到的设备动作，不要推断或添加用户未提及的设备。"
     "用户未指定房间时不要填写 room 参数。"
+    "如果对是否该控制设备有怀疑，优先选择自然语言回复"
 )
 
 # ── L2 离线模式使用与在线相同的混合 Prompt ──
@@ -135,7 +136,7 @@ CHITCHAT_KEYWORDS = [
     # 新闻/时事
     r'(?:新闻|热点|最近怎么样|消息)',
     # 健康/生活
-    r'(?:感冒|发烧|头痛|肚子疼|不舒服|生病|医院|吃药)',
+    r'(?:感冒|发烧|头痛|肚子疼|不舒服|生病|医院|吃药|晕|不舒服)',
     r'(?:减肥|健身|运动|跑步|游泳|瑜伽)',
     r'(?:菜谱|食谱|做饭|怎么做菜)',
     # 娱乐/闲聊
@@ -549,16 +550,49 @@ def main():
                 if show_raw:
                     print(f"[L1 TextCNN] event={l1_event}, confidence={l1_conf:.3f}")
 
-                # ── 快速路径: 高置信度有效事件 → 直接执行 ──
+                # ── 快速路径: 高置信度有效事件 → 结构化匹配 + 直接执行 ──
                 if l1_event is not None and l1_conf >= TEXTCNN_HIGH_CONF:
                     action = {"event": l1_event}
                     print(f"[路由] L1 TextCNN (置信度 {l1_conf:.2f} >= {TEXTCNN_HIGH_CONF}) → 直接执行")
-                    valid, reason = bus.validate_action(action)
-                    if not valid:
-                        print(f"[白名单拦截] {reason}")
+
+                    # L1 结构化增强：用 device_manager 从用户输入中提取设备别名
+                    matched_device = None
+                    if device_manager:
+                        search_results = device_manager.search(user_input)
+                        # 提取唯一实体（去重后只匹配一个设备才走增强路径）
+                        unique_entities = list(set(eid for eid, _ in search_results))
+                        if len(unique_entities) == 1:
+                            matched_device = unique_entities[0]
+                            matched_alias = search_results[0][1]
+                            print(f"  [L1 增强] 设备匹配: \"{matched_alias}\" → {matched_device}")
+
+                    if matched_device:
+                        # 命中唯一设备 → 走 scheduler（L2.5）以支持 HAExecutor 的 device 别名解析
+                        command = {
+                            "command_type": "simple",
+                            "event": l1_event,
+                            "params": {"device": matched_device},
+                        }
+                        valid, reason = bus.validate_action(action)
+                        if not valid:
+                            print(f"[白名单拦截] {reason}")
+                            continue
+                        print(f"[路由] L1 + device 匹配 → L2.5 scheduler")
+                        result = scheduler.dispatch(command)
+                        if result["success"]:
+                            msg = result["message"]
+                            print(f"[OK] {msg}")
+                        else:
+                            print(f"[FAIL] {result['message']}")
                         continue
-                    bus.dispatch(action)
-                    continue
+                    else:
+                        # 无设备匹配 → 原快速路径（bus.dispatch，无 device 参数）
+                        valid, reason = bus.validate_action(action)
+                        if not valid:
+                            print(f"[白名单拦截] {reason}")
+                            continue
+                        bus.dispatch(action)
+                        continue
 
                 # ── 高置信度 null: TextCNN 确认不是设备控制 ──
                 if l1_event is None and l1_conf >= TEXTCNN_HIGH_CONF:
@@ -603,7 +637,16 @@ def main():
 
                 # ── 中等置信度 → L2 推理 ──
                 else:
-                    print(f"[路由] L1 置信度 {l1_conf:.2f} → L2 0.8B 推理...")
+                    if l1_5_chitchat_filter(user_input):
+                        if offline or l1_only:
+                            print(f"[路由] L1 置信度 {l1_conf:.2f} + L1.5 闲聊 → L2 0.8B 离线兜底")
+                        else:
+                            print(f"[路由] L1 置信度 {l1_conf:.2f} + L1.5 闲聊 → L3 云端")
+                            cloud_reply = cloud_service.ask(user_input)
+                            print(f"\n  [L3 云端回复] {cloud_reply}")
+                            continue
+                    else:
+                        print(f"[路由] L1 置信度 {l1_conf:.2f} → L2 0.8B 推理...")
 
             # ── Layer 2: 0.8B 推理 ──
             layer2_history.append({"role": "user", "content": user_input})
@@ -643,9 +686,11 @@ def main():
                 print(f"[路由] L2 0.8B 识别到 [{cmd_type}] 指令 → L2.5 调度引擎")
                 result = scheduler.dispatch(command)
                 if result["success"]:
-                    print(f"[L2.5] {result['message']}")
+                    # 显示执行结果（绿色 OK 前缀）
+                    msg = result["message"]
+                    print(f"[OK] {msg}")
                 else:
-                    print(f"[L2.5 失败] {result['message']}")
+                    print(f"[FAIL] {result['message']}")
                 layer2_history.append({"role": "assistant", "content": raw_output})
                 continue
 

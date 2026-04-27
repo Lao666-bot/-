@@ -63,7 +63,7 @@ class HAExecutor:
         self.global_slots = registry_data.get("global_slots", {})
         self.device_manager = device_manager
 
-    def execute(self, event: str, params: dict) -> bool:
+    def execute(self, event: str, params: dict) -> dict:
         """执行单个事件，调用对应的 HA service。
 
         Args:
@@ -71,7 +71,9 @@ class HAExecutor:
             params: 合并后的完整参数（含 room, temp, brightness 等）
 
         Returns:
-            True=成功, False=失败
+            {"ok": bool, "entity_id": str, "service": str,
+             "friendly_name": str, "old_state": str, "new_state": str,
+             "detail": str}
         """
         svc_map = self.ha_services.get(event)
         if not svc_map:
@@ -88,7 +90,16 @@ class HAExecutor:
         # ── 1. 确定 entity_id（device 优先于 room）──
         entity_id = self._resolve_entity_id(event, domain, params, entity_key)
         if entity_id is None:
-            return False
+            return {"ok": False, "entity_id": None, "service": f"{domain}.{service}",
+                    "friendly_name": "", "old_state": "", "new_state": "",
+                    "detail": "未找到实体"}
+
+        # ── 1.5 查询旧状态（用于反馈） ──
+        old_state_obj = self.client.get_state(entity_id)
+        old_state = old_state_obj.get("state", "?") if old_state_obj else "?"
+        friendly_name = ""
+        if old_state_obj:
+            friendly_name = old_state_obj.get("attributes", {}).get("friendly_name", entity_id)
 
         # ── 2. 构建 service_data ──
         service_data = {}
@@ -114,13 +125,60 @@ class HAExecutor:
         if service_data:
             print(f"       参数: {service_data}")
 
-        ok = self.client.call_service(domain, service, entity_id=entity_id, **service_data)
-        if ok:
-            print(f"  [HA OK] {entity_id} → {service}")
-        else:
-            print(f"  [HA FAIL] {entity_id} → {service}")
+        svc_result = self.client.call_service(domain, service, entity_id=entity_id, **service_data)
 
-        return ok
+        # ── 3.5 从服务端响应提取结果 ──
+        # Mock HA 返回结构化结果 [{"entity_id", "detail", ...}, ...]
+        # 标准 HA 返回空列表 []（需要自己查状态）
+        server_detail = None
+        if isinstance(svc_result, list) and len(svc_result) > 0 and isinstance(svc_result[0], dict):
+            if "detail" in svc_result[0]:
+                # Mock HA 模式：直接用服务端的反馈
+                first = svc_result[0]
+                ok = first.get("ok", True)
+                server_detail = first.get("detail", "")
+                new_state = first.get("new_state", new_state)
+                friendly_name = first.get("friendly_name", friendly_name) or friendly_name
+
+        if server_detail:
+            # 服务端提供了可读反馈，直接用
+            detail = server_detail
+            print(f"  [HA OK] {detail}")
+        else:
+            # 标准 HA 模式：自己查状态生成反馈
+            ok = svc_result is not None
+            if ok:
+                new_state_obj = self.client.get_state(entity_id)
+                if new_state_obj:
+                    new_state = new_state_obj.get("state", new_state)
+                    friendly_name = new_state_obj.get("attributes", {}).get("friendly_name",
+                                                                             friendly_name)
+
+            if ok:
+                print(f"  [HA OK] {friendly_name} ({entity_id}): {old_state} → {new_state}")
+            else:
+                print(f"  [HA FAIL] {entity_id} → {service}")
+
+            # 构造人类可读的 detail
+            display_name = friendly_name or entity_id
+            if ok:
+                if service in ("turn_on", "toggle"):
+                    detail = f"{display_name} 已打开"
+                elif service == "turn_off":
+                    detail = f"{display_name} 已关闭"
+                elif service_data:
+                    param_strs = []
+                    for k, v in service_data.items():
+                        param_strs.append(f"{k}={v}")
+                    detail = f"{display_name} 已设置 {', '.join(param_strs)}"
+                else:
+                    detail = f"{display_name} → {new_state}"
+            else:
+                detail = f"{display_name} 操作失败"
+
+        return {"ok": ok, "entity_id": entity_id, "service": f"{domain}.{service}",
+                "friendly_name": friendly_name or entity_id, "old_state": old_state,
+                "new_state": new_state, "detail": detail}
 
     def execute_batch(self, actions: list[tuple[str, dict]]) -> dict:
         """批量执行多个事件（场景展开后使用）。
@@ -129,16 +187,19 @@ class HAExecutor:
             actions: [(event_name, params), ...]
 
         Returns:
-            {"success": int, "failed": int, "results": [{event, ok}, ...]}
+            {"success": int, "failed": int, "results": [execute_result, ...],
+             "details": [str, ...]}
         """
         results = []
+        details = []
         success = 0
         failed = 0
 
         for event, params in actions:
-            ok = self.execute(event, params)
-            results.append({"event": event, "ok": ok})
-            if ok:
+            r = self.execute(event, params)
+            results.append({"event": event, **r})
+            details.append(r["detail"])
+            if r["ok"]:
                 success += 1
             else:
                 failed += 1

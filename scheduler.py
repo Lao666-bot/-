@@ -196,8 +196,16 @@ class Scheduler:
         if not valid:
             return {"success": False, "message": f"白名单拦截: {reason}", "task_id": None}
 
-        self.bus.dispatch(action)
-        return {"success": True, "message": f"执行: {event}", "task_id": None}
+        result = self.bus.dispatch(action)
+
+        # 如果 HA 返回了结构化结果，提取 detail 作为反馈
+        if isinstance(result, dict) and "detail" in result:
+            msg = result["detail"] if result["ok"] else f"执行失败: {result.get('detail', '')}"
+            return {"success": result["ok"], "message": msg, "task_id": None,
+                    "ha_result": result}
+
+        # 脚本/DRY-RUN 模式：返回简单结果
+        return {"success": bool(result), "message": f"执行: {event}", "task_id": None}
 
     # ── Chain: 连锁动作 ──
 
@@ -209,6 +217,7 @@ class Scheduler:
 
         print(f"[Chain] 执行 {len(actions)} 个连锁动作")
         results = []
+        details = []
         for i, act in enumerate(actions):
             event = act.get("event", "")
             params = act.get("params", {})
@@ -217,17 +226,25 @@ class Scheduler:
             valid, reason = self.bus.validate_action(action)
             if not valid:
                 results.append({"event": event, "success": False, "reason": reason})
+                details.append(f"{event}: 拦截 - {reason}")
                 print(f"  [{i+1}/{len(actions)}] {event} → 拦截: {reason}")
                 continue
 
-            self.bus.dispatch(action)
-            results.append({"event": event, "success": True})
-            print(f"  [{i+1}/{len(actions)}] {event} → OK")
+            result = self.bus.dispatch(action)
+            if isinstance(result, dict) and "detail" in result:
+                detail = result["detail"]
+                ok = result["ok"]
+            else:
+                detail = f"{event}: OK"
+                ok = bool(result)
+            results.append({"event": event, "success": ok})
+            details.append(detail)
+            print(f"  [{i+1}/{len(actions)}] {event} → {'OK' if ok else 'FAIL'}")
 
         ok = all(r["success"] for r in results)
         return {
             "success": ok,
-            "message": f"连锁执行: {sum(r['success'] for r in results)}/{len(actions)} 成功",
+            "message": f"连锁执行: {sum(r['success'] for r in results)}/{len(actions)} 成功\n  " + "\n  ".join(details),
             "task_id": None,
         }
 

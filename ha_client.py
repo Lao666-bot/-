@@ -89,7 +89,7 @@ class HAClient:
     # ═══════════════════════════════════════════
 
     def call_service(self, domain: str, service: str,
-                     entity_id: str = None, **kwargs) -> bool:
+                     entity_id: str = None, **kwargs) -> dict | list | None:
         """调用 HA service。
 
         Args:
@@ -99,7 +99,10 @@ class HAClient:
             **kwargs:  额外参数（如 temperature=26, brightness_pct=70）
 
         Returns:
-            True=成功, False=失败
+            服务端返回的响应（dict/list）。
+            - 标准 HA: 返回空列表 []（成功）
+            - Mock HA: 返回结构化结果 [{"entity_id", "friendly_name", "ok", "detail"}, ...]
+            - 失败: None
         """
         path = f"/services/{domain}/{service}"
         body = {}
@@ -108,9 +111,7 @@ class HAClient:
         body.update(kwargs)
 
         result = self._request("POST", path, body)
-        if result is not None:
-            return True
-        return False
+        return result
 
     def get_state(self, entity_id: str) -> dict | None:
         """查询单个实体的状态。
